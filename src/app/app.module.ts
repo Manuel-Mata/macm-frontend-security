@@ -1,19 +1,24 @@
 import { NgModule } from '@angular/core';
-import { BrowserModule, provideClientHydration } from '@angular/platform-browser';
-
+import { BrowserModule } from '@angular/platform-browser';
+import { provideHttpClient, withInterceptors } from '@angular/common/http'; 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { jwtInterceptor } from './core/interceptors/jwt.interceptor';
+import { SecurePasswordDirective } from './shared/directives/secure-password.directive'; 
 
 @NgModule({
   declarations: [
-    AppComponent
+    AppComponent,
+    SecurePasswordDirective
   ],
   imports: [
     BrowserModule,
     AppRoutingModule
   ],
   providers: [
-    provideClientHydration()
+    provideHttpClient(
+      withInterceptors([jwtInterceptor])
+    )
   ],
   bootstrap: [AppComponent]
 })
