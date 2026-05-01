@@ -1,8 +1,15 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({ providedIn: 'root' })
 export class TokenStorageService {
   private accessToken: string | null = null;
+  private isBrowser: boolean;
+
+  constructor(@Inject(PLATFORM_ID) platformId: Object) {
+    // Verificamos si estamos en el navegador
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
 
   setAccessToken(token: string): void {
     this.accessToken = token;
@@ -13,15 +20,22 @@ export class TokenStorageService {
   }
 
   setRefreshToken(token: string): void {
-    sessionStorage.setItem('refresh_token', token);
+    if (this.isBrowser) {
+      sessionStorage.setItem('refresh_token', token);
+    }
   }
 
   getRefreshToken(): string | null {
-    return sessionStorage.getItem('refresh_token');
+    if (this.isBrowser) {
+      return sessionStorage.getItem('refresh_token');
+    }
+    return null;
   }
 
   clear(): void {
     this.accessToken = null;
-    sessionStorage.clear();
+    if (this.isBrowser) {
+      sessionStorage.clear();
+    }
   }
 }

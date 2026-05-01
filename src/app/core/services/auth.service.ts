@@ -24,6 +24,10 @@ export class AuthService {
     );
   }
 
+  isAuthenticated(): boolean {
+    return !!this.tokenStorage.getRefreshToken();
+  }
+
   logout() {
     this.tokenStorage.clear();
   }

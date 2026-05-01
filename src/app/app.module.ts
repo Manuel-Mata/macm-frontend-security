@@ -5,6 +5,8 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { jwtInterceptor } from './core/interceptors/jwt.interceptor';
 import { SecurePasswordDirective } from './shared/directives/secure-password.directive'; 
+import { NavbarComponent } from './shared/components/navbar/navbar.component';
+import { withFetch } from '@angular/common/http';
 
 @NgModule({
   declarations: [
@@ -13,11 +15,13 @@ import { SecurePasswordDirective } from './shared/directives/secure-password.dir
   ],
   imports: [
     BrowserModule,
-    AppRoutingModule
+    AppRoutingModule,
+    NavbarComponent
   ],
   providers: [
     provideHttpClient(
-      withInterceptors([jwtInterceptor])
+      withInterceptors([jwtInterceptor]),
+      withFetch()
     )
   ],
   bootstrap: [AppComponent]
