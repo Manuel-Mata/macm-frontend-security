@@ -1,1 +1,93 @@
-<p>register works!</p>
+<div class="min-vh-100 d-flex align-items-center justify-content-center bg-light py-4">
+  <div class="card shadow-sm border-0" style="width: 100%; max-width: 500px;">
+    <div class="card-body p-4">
+      <h1 class="h4 fw-bold mb-1">Crear cuenta</h1>
+      <p class="text-muted small mb-4">Completa el formulario para registrarte en el sistema</p>
+
+      <div *ngIf="errorMsg()" class="alert alert-danger py-2 small border-0 shadow-sm">{{ errorMsg() }}</div>
+      <div *ngIf="successMsg()" class="alert alert-success py-2 small border-0 shadow-sm">{{ successMsg() }}</div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label small fw-medium">Nombre</label>
+            <input type="text" class="form-control" formControlName="name"
+              [class.is-invalid]="form.get('name')?.invalid && form.get('name')?.touched" />
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label small fw-medium">Apellido</label>
+            <input type="text" class="form-control" formControlName="lastName"
+              [class.is-invalid]="form.get('lastName')?.invalid && form.get('lastName')?.touched" />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-medium">Nombre de usuario</label>
+          <div class="input-group has-validation">
+            <span class="input-group-text"><i class="bi bi-at"></i></span>
+            <input type="text" class="form-control" formControlName="username"
+              [class.is-invalid]="form.get('username')?.invalid && form.get('username')?.touched" />
+          </div>
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label small fw-medium">Contraseña</label>
+          <input type="password" class="form-control" formControlName="password"
+            [class.is-invalid]="form.get('password')?.invalid && form.get('password')?.touched" />
+        </div>
+
+        <div class="mb-1" *ngIf="form.get('password')?.value">
+          <div class="progress" style="height: 6px;">
+            <div class="progress-bar" [ngClass]="'bg-' + getPasswordStrength().color"
+              [style.width]="getPasswordStrength().width"></div>
+          </div>
+          <small [ngClass]="'text-' + getPasswordStrength().color">
+            Fortaleza: {{ getPasswordStrength().label }}
+          </small>
+        </div>
+
+        <ul class="list-unstyled small text-muted mb-3 ps-1" style="font-size: 0.78rem;">
+          <li [class.text-success]="hasMinLength()" [class.text-danger]="passwordValue.length > 0 && !hasMinLength()">
+            <i class="bi me-1" [class.bi-check-circle-fill]="hasMinLength()" [class.bi-circle]="!hasMinLength()"></i>
+            Mínimo 8 caracteres
+          </li>
+
+          <li [class.text-success]="hasUpperCase()" [class.text-danger]="passwordValue.length > 0 && !hasUpperCase()">
+            <i class="bi me-1" [class.bi-check-circle-fill]="hasUpperCase()" [class.bi-circle]="!hasUpperCase()"></i>
+            Al menos una mayúscula
+          </li>
+
+          <li [class.text-success]="hasSpecialChar()"
+            [class.text-danger]="passwordValue.length > 0 && !hasSpecialChar()">
+            <i class="bi me-1" [class.bi-check-circle-fill]="hasSpecialChar()"
+              [class.bi-circle]="!hasSpecialChar()"></i>
+            Un carácter especial (!&#64;#$...)
+          </li>
+
+          <li [class.text-success]="hasNumber()" [class.text-danger]="passwordValue.length > 0 && !hasNumber()">
+            <i class="bi me-1" [class.bi-check-circle-fill]="hasNumber()" [class.bi-circle]="!hasNumber()"></i>
+            Al menos un número
+          </li>
+        </ul>
+
+        <div class="mb-4">
+          <label class="form-label small fw-medium">Confirmar contraseña</label>
+          <input type="password" class="form-control" formControlName="confirmPassword"
+            [class.is-invalid]="(form.get('confirmPassword')?.touched && form.hasError('passwordMismatch'))" />
+          <div class="invalid-feedback">Las contraseñas no coinciden.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 shadow-sm fw-bold"
+          [disabled]="loading() || form.invalid">
+          <span *ngIf="loading()" class="spinner-border spinner-border-sm me-2"></span>
+          {{ loading() ? 'Procesando...' : 'Crear cuenta' }}
+        </button>
+      </form>
+
+      <p class="text-center text-muted small mt-3 mb-0">
+        ¿Ya tienes cuenta? <a routerLink="/login" class="text-decoration-none fw-medium">Inicia sesión</a>
+      </p>
+    </div>
+  </div>
+</div>
