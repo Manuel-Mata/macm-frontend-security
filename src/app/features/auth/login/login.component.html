@@ -1,32 +1,69 @@
 <div class="row justify-content-center mt-5">
   <div class="col-md-5">
-    <div class="card shadow-lg border-0 mt-5">
+    <div class="card shadow-lg border-0 mt-5 animate__animated animate__fadeIn">
       <div class="card-body p-5">
+        
         <div class="text-center mb-4">
-          <i class="bi bi-person-badge-fill text-primary" style="font-size: 3rem;"></i>
+          <i class="bi bi-shield-lock-fill text-primary" style="font-size: 3rem;"></i>
           <h2 class="fw-bold">Iniciar Sesión</h2>
-          <p class="text-muted">Ingresa tus credenciales para continuar</p>
+          <p class="text-muted small">Ingresa tus credenciales para continuar</p>
         </div>
 
-        <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+        <div *ngIf="errorMessage()" 
+             class="alert alert-danger d-flex align-items-center animate__animated animate__shakeX mb-4" 
+             role="alert">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <div style="font-size: 0.85rem;">
+            {{ errorMessage() }}
+          </div>
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onLogin()" novalidate>
+          
           <div class="form-floating mb-3">
-            <input type="text" formControlName="username" class="form-control" id="userInput" placeholder="Usuario">
+            <input type="text" formControlName="username" class="form-control" id="userInput" placeholder="Usuario"
+              [class.is-invalid]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched">
             <label for="userInput">Nombre de Usuario</label>
+            
+            <div class="invalid-feedback" *ngIf="loginForm.get('username')?.errors?.['required'] || loginForm.get('username')?.errors?.['whitespace']">
+              El nombre de usuario es obligatorio.
+            </div>
+            <div class="invalid-feedback" *ngIf="loginForm.get('username')?.errors?.['minlength']">
+              Mínimo 4 caracteres.
+            </div>
           </div>
 
-          <div class="form-floating mb-4">
-            <input type="password" formControlName="password" class="form-control" id="passInput" placeholder="Contraseña">
-            <label for="passInput">Contraseña</label>
+          <div class="input-group mb-4 has-validation">
+            <div class="form-floating flex-grow-1">
+              <input [type]="showPassword() ? 'text' : 'password'" formControlName="password" class="form-control" 
+                id="passInput" placeholder="Contraseña"
+                [class.is-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+                style="border-top-right-radius: 0; border-bottom-right-radius: 0;">
+              <label for="passInput">Contraseña</label>
+            </div>
+            
+            <button class="btn btn-outline-secondary" type="button" (click)="togglePassword()" 
+              style="border-top-left-radius: 0; border-bottom-left-radius: 0; border-color: #dee2e6;">
+              <i class="bi" [ngClass]="showPassword() ? 'bi-eye-slash' : 'bi-eye'"></i>
+            </button>
+
+            <div class="invalid-feedback" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+              La contraseña es obligatoria.
+            </div>
           </div>
 
-          <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm" [disabled]="loginForm.invalid">
-            Entrar al Sistema
+          <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm" [disabled]="loading()">
+            <span *ngIf="loading()" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            {{ loading() ? 'Verificando...' : 'Entrar al Sistema' }}
           </button>
         </form>
 
         <div class="text-center mt-4">
-          <span>¿No tienes cuenta? <a routerLink="/register" class="text-decoration-none">Regístrate aquí</a></span>
+          <span class="small text-muted">
+            ¿No tienes cuenta? <a routerLink="/register" class="text-decoration-none fw-bold">Regístrate aquí</a>
+          </span>
         </div>
+
       </div>
     </div>
   </div>
