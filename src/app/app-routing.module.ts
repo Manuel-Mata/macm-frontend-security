@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { adminGuard } from './core/guards/admin.guard'; // Importamos el nuevo portero
 
 const routes: Routes = [
   { 
@@ -15,6 +16,16 @@ const routes: Routes = [
     path: 'dashboard', 
     canActivate: [authGuard], 
     loadComponent: () => import('./features/dashboard/pages/todo-home/todo-home.component').then(m => m.TodoHomeComponent) 
+  },
+  { 
+    path: 'admin', 
+    canActivate: [adminGuard], 
+    loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent) 
+  },
+  { 
+    path: 'audit-log', 
+    canActivate: [adminGuard], 
+    loadComponent: () => import('./features/audit-log/audit-log.component').then(m => m.AuditLogComponent) 
   },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' }
