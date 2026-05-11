@@ -13,10 +13,18 @@ export class TokenStorageService {
 
   setAccessToken(token: string): void {
     this.accessToken = token;
+    if (this.isBrowser) {
+      sessionStorage.setItem('access_token', token); // ← agrega esta línea
+    }
   }
 
   getAccessToken(): string | null {
-    return this.accessToken;
+    // Si hay en memoria úsalo, si no busca en sessionStorage
+    if (this.accessToken) return this.accessToken;
+    if (this.isBrowser) {
+      return sessionStorage.getItem('access_token');
+    }
+    return null;
   }
 
   setRefreshToken(token: string): void {

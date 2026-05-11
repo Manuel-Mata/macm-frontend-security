@@ -1,11 +1,11 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, computed, PLATFORM_ID, Inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { TokenStorageService } from './token-storage.service';
 import { tap } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
-// Definimos la estructura del usuario dentro del token
 export interface UserPayload {
   sub: number;
   username: string;
@@ -15,15 +15,34 @@ export interface UserPayload {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private apiUrl = `${environment.apiUrl}/auth`;
+
+  // Inicializamos en null/false para que el servidor (SSR) no explote
   currentUser = signal<UserPayload | null>(null);
+  
+  // Estas señales se actualizan solas cuando currentUser cambia
+  isLoggedIn = computed(() => !!this.currentUser());
+  userRole = computed(() => this.currentUser()?.role || null);
+  isAdmin = computed(() => this.currentUser()?.role === 'ADMIN'); // <-- Esto arregla el error de isAdmin
 
   constructor(
     private http: HttpClient,
-    private tokenStorage: TokenStorageService
+    private tokenStorage: TokenStorageService,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.tryRestoreSession();
   }
 
+  // Restaurar sesión solo si estamos en el navegador
+  private tryRestoreSession(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      const token = this.tokenStorage.getAccessToken();
+      if (token) {
+        this.decodeAndSetUser(token);
+      }
+    }
+  }
+
+  // Método que le faltaba a tu register.component.ts
   register(userData: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/register`, userData);
   }
@@ -31,21 +50,13 @@ export class AuthService {
   login(credentials: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/login`, credentials).pipe(
       tap(res => {
-        if (res.access_token && res.refresh_token) {
+        if (res.access_token) {
           this.tokenStorage.setAccessToken(res.access_token);
           this.tokenStorage.setRefreshToken(res.refresh_token);
           this.decodeAndSetUser(res.access_token);
         }
       })
     );
-  }
-
-  isAdmin(): boolean {
-    return this.currentUser()?.role === 'ADMIN';
-  }
-
-  isAuthenticated(): boolean {
-    return !!this.tokenStorage.getRefreshToken();
   }
 
   private decodeAndSetUser(token: string): void {
@@ -61,15 +72,15 @@ export class AuthService {
     }
   }
 
-  private tryRestoreSession(): void {
-    const token = this.tokenStorage.getAccessToken();
-    if (token) {
-      this.decodeAndSetUser(token);
+  logout() {
+    if (isPlatformBrowser(this.platformId)) {
+      this.tokenStorage.clear();
+      this.currentUser.set(null);
     }
   }
 
-  logout(): void {
-    this.tokenStorage.clear();
-    this.currentUser.set(null); 
+  // Método de conveniencia para guards
+  isAuthenticated(): boolean {
+    return this.isLoggedIn();
   }
 }
