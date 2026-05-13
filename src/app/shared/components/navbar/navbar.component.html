@@ -3,7 +3,7 @@
     <a class="navbar-brand fw-bold" routerLink="/dashboard">
       <i class="bi bi-shield-lock-fill me-2 text-primary"></i>Seguridad App
     </a>
-    
+
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
       <span class="navbar-toggler-icon"></span>
     </button>
@@ -15,10 +15,10 @@
             <i class="bi bi-list-task me-1"></i>Tareas
           </a>
         </li>
-        
+
         <li class="nav-item" *ngIf="authSvc.isAdmin()">
-          <a class="nav-link" routerLink="/audit-log" routerLinkActive="active">
-            <i class="bi bi-shield-check me-1"></i>Auditoría
+          <a class="nav-link" routerLink="/admin" routerLinkActive="active"> <i
+              class="bi bi-shield-check me-1"></i>Auditoría
           </a>
         </li>
       </ul>

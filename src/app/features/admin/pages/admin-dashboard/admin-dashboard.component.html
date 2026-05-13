@@ -1,0 +1,39 @@
+<main class="container py-5">
+  <div class="row mb-4">
+    <div class="col">
+      <h2 class="fw-bold text-dark">Panel de Administración</h2>
+      <p class="text-muted">Gestión centralizada de seguridad y control de acceso.</p>
+    </div>
+  </div>
+
+  <ul class="nav nav-tabs border-0 mb-4">
+    <li class="nav-item">
+      <button 
+        class="nav-link border-0 fw-bold px-4" 
+        [class.active]="activeTab === 'logs'"
+        (click)="switchTab('logs')">
+        <i class="bi bi-shield-recent me-2"></i>Actividades
+      </button>
+    </li>
+    <li class="nav-item">
+      <button 
+        class="nav-link border-0 fw-bold px-4" 
+        [class.active]="activeTab === 'users'"
+        (click)="switchTab('users')">
+        <i class="bi bi-people me-2"></i>Gestión de Usuarios
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    
+    <div *ngIf="activeTab === 'logs'" class="animate__animated animate__fadeIn">
+      <app-audit-log></app-audit-log>
+    </div>
+
+    <div *ngIf="activeTab === 'users'" class="animate__animated animate__fadeIn">
+      <app-user-management></app-user-management>
+    </div>
+
+  </div>
+</main>

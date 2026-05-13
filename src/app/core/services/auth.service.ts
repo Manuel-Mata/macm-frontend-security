@@ -83,4 +83,8 @@ export class AuthService {
   isAuthenticated(): boolean {
     return this.isLoggedIn();
   }
+
+  getProfile(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/me`);
+  }
 }

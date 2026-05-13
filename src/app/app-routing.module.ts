@@ -3,9 +3,11 @@ import { RouterModule, Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
 import { HomeComponent } from './features/home/home.component';
+import { AdminDashboardComponent } from './features/admin/pages/admin-dashboard/admin-dashboard.component';
+import { ProfileComponent } from './features/admin/pages/profile/profile.component'; 
 
 const routes: Routes = [
-  // 1. RUTAS PÚBLICAS (Acceso libre)
+  // 1. RUTAS PÚBLICAS
   { path: 'home', component: HomeComponent },
   { 
     path: 'login', 
@@ -16,28 +18,28 @@ const routes: Routes = [
     loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent) 
   },
 
-  // 2. RUTAS DE USUARIO (Requieren estar logueado)
+  // 2. RUTAS DE USUARIO
   { 
     path: 'dashboard', 
     canActivate: [authGuard], 
     loadComponent: () => import('./features/dashboard/pages/todo-home/todo-home.component').then(m => m.TodoHomeComponent) 
   },
+  { 
+    path: 'profile', 
+    component: ProfileComponent, 
+    canActivate: [authGuard] 
+  },
 
-  // 3. RUTAS DE ADMINISTRADOR (Requieren rol ADMIN)
+  // 3. RUTA DE ADMINISTRADOR (Centralizada)
   { 
     path: 'admin', 
-    canActivate: [adminGuard], 
-    loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent) 
-  },
-  { 
-    path: 'audit-log', 
-    canActivate: [adminGuard], 
-    loadComponent: () => import('./features/audit-log/audit-log.component').then(m => m.AuditLogComponent) 
+    component: AdminDashboardComponent, 
+    canActivate: [authGuard, adminGuard] 
   },
 
-  // 4. MANEJO DE REDIRECCIONES (Solo una de cada una)
-  { path: '', redirectTo: 'home', pathMatch: 'full' }, // Página de aterrizaje inicial
-  { path: '**', redirectTo: 'home' } // Comodín para rutas no encontradas
+  // 4. MANEJO DE REDIRECCIONES
+  { path: '', redirectTo: 'home', pathMatch: 'full' },
+  { path: '**', redirectTo: 'home' } 
 ];
 
 @NgModule({
